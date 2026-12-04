@@ -1,0 +1,40 @@
+# 仓库↔部署一一匹配台账（2026-12-05 实测）
+# source: OneDev inner_service 组项目列表（/~api/projects）
+# target: kube-inner namespace service deployment 列表
+# 规则: 默认一个项目（仓库）= 一个系统；部署名 = 仓库名下划线→连字符
+apiVersion: core/v1
+kind: Comment
+metadata:
+  name: mapping-repo-deploy
+  scope: stand-developer-system
+  labels: {category: mapping, systemGroup: inner-services}
+spec:
+  pairs:
+    - repo: codie-bug-management
+      deploy: codie-bug-management
+    - repo: sybran_kol_contract
+      deploy: sybran-kol-contract
+    - repo: codie-erp-system
+      deploy: codie-erp-system
+    - repo: codie-feedback-system
+      deploy: codie-feedback-system
+    - repo: codie-financial-system
+      deploy: codie-financial-system
+    - repo: sybran-employee-system
+      deploy: sybran-employee-system
+    - repo: codie-version-manager
+      deploy: codie-version-manager
+    - repo: annimation_manage
+      deploy: annimation-manage
+    - repo: inner-service-chrome-driverless
+      deploy: chrome-driverless
+  # 仅仓库无部署
+  repoOnly:
+    - codie-bi-system
+    - codiehub-bi-system      # + 子仓 -show
+    - secret-and-api-proxy    # svc 在，deployment 暂缺
+  # 仅部署无仓库（third-party / 非 inner_service 组）
+  deployOnly:
+    - homeassistant
+    - private-contract-view
+    - trivy-server

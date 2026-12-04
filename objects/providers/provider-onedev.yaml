@@ -1,0 +1,43 @@
+# Provider onedev —— OneDev 服务器（git 服务 + CI/CD + issue；REST /~api，HTTP basic 任意用户名 + access_token 作密码）
+apiVersion: core/v1
+kind: Provider
+metadata:
+  name: onedev
+  scope: global
+  labels:
+    systemGroup: inner-services      # 管理分组，纯展示
+spec:
+  kind: network
+  trustLevel: trusted
+  auth:
+    scheme: basic                    # 任意用户名 + access_token 作密码
+    secret:
+      source: "secret:developer/onedev-token"
+      rotation: 90d
+  config:
+    baseUrl: http://203.0.113.12:6610
+    restPrefix: /~api
+    listPagination: "列表类接口必须带 offset&count 参数"
+  connector: connectops-onedev
+---
+# Provider inner-git —— OneDev git 服务（同 OneDev 服务器；clone=http://oauth2:<token>@203.0.113.12:6610/<path>）
+apiVersion: core/v1
+kind: Provider
+metadata:
+  name: inner-git
+  scope: global
+  labels:
+    systemGroup: inner-services
+spec:
+  kind: network
+  trustLevel: trusted
+  auth:
+    scheme: git-oauth2               # oauth2 用户名 + access_token 作密码
+    secret:
+      source: "secret:developer/onedev-token"
+      rotation: 90d
+  config:
+    baseUrl: http://203.0.113.12:6610
+    cloneFormat: "http://oauth2:<token>@203.0.113.12:6610/<path>"
+    defaultGroup: inner_service
+  connector: connectops-onedev

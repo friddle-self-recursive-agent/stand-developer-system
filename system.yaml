@@ -1,0 +1,22 @@
+apiVersion: core/v1
+kind: ServiceDesc
+metadata:
+  name: stand-developer-system
+  scope: stand-developer-system
+  # serviceGroup：管理分组，纯展示属性（concepts/servicedesc.md §3.1——非 Kind、零结构影响、实现面禁止读它做路由）
+  serviceGroup: inner-services
+spec:
+  goalRef: stand-developer-system/docs/goal.md
+  descRef: stand-developer-system/docs/desc.md
+  docs:
+    - stand-developer-system/docs/goal.md
+    - stand-developer-system/docs/desc.md
+  provides:
+    # 外部接入=用 ops 实现 developer-pipeline 契约（interface.md 规则 3：ops 集 ⊇ 契约 op 集）
+    - {interface: developer-pipeline, version: v1, impl: ops}
+  externalRefs:
+    - capabilities: [developer-pipeline]
+  instances:
+    - name: main
+      agentRefs: []
+status: {}
