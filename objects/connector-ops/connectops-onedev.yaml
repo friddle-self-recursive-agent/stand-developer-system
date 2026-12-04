@@ -30,7 +30,7 @@ spec:
     download: "github://friddle-self-recursive-agent/stand-developer-system"
     scheme:
       ops: [onedev-project-list, onedev-project-get, onedev-build-list, onedev-build-get, onedev-build-watch, onedev-commit, onedev-issue-create]
-      params: {path, offset, count, buildNumber, commitHash, repo, title, body}
+      params: {path, id, projectId, offset, count, buildNumber, commitHash, repo, title, body}
     usage: "OneDev 项目/build/issue 查询与提交触发 CICD（server http://203.0.113.12:6610，REST /~api）"
     llmPrompt: "你可用 onedev 工具做项目/build/issue 查询与提交触发；token 一律 Provider secret 引用式取值，禁止询问或记录明文。列表类接口必须带 offset&count。"
     nameResolution: "无前缀=默认组 inner_service | 带前缀=<group>/<name>（path 即 git clone 路径）"
@@ -41,8 +41,8 @@ spec:
     - {name: pipeline-flow, stages: [repo-pull, code-edit, code-commit, build-watch, image-update, deploy-release]}
   tools:
     - {op: onedev-project-list, params: {offset, count}, idempotent: true, rollback: {policy: never, type: code, description: "只读查询"}}
-    - {op: onedev-project-get, params: {path}, idempotent: true, rollback: {policy: never, type: code, description: "只读查询"}}
-    - {op: onedev-build-list, params: {offset, count}, idempotent: true, rollback: {policy: never, type: code, description: "只读查询；全局列表，项目过滤客户端侧做"}}
+    - {op: onedev-project-get, params: {path, id}, idempotent: true, rollback: {policy: never, type: code, description: "只读查询"}}
+    - {op: onedev-build-list, params: {offset, count, projectId}, idempotent: true, rollback: {policy: never, type: code, description: "只读查询；全局列表，projectId 客户端按返回 project 字段过滤"}}
     - {op: onedev-build-get, params: {buildNumber}, idempotent: true, rollback: {policy: never, type: code, description: "只读查询"}}
     - {op: onedev-build-watch, params: {buildNumber}, idempotent: true, rollback: {policy: never, type: code, description: "只读监控直至终态"}}
     - {op: onedev-commit, params: {repo, commitHash}, idempotent: false, rollback: {policy: ask, type: code, description: "回滚=revert commit"}}
