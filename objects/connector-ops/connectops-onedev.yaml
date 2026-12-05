@@ -1,4 +1,4 @@
-# ConnectorOps connectops-onedev —— OneDev 挂载（项目/build/issue；实现=connectors/onedev，本版 cli 通道=curl argv）
+# ConnectorOps connectops-onedev —— OneDev 挂载（项目/build/issue；实现=connectors/onedev v0.3.0 + CLI binary cmd/devctl；七 op 真实落地并过 OneDev 实测）
 apiVersion: core/v1
 kind: ConnectorOps
 metadata:
