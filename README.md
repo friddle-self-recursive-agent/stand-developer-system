@@ -21,10 +21,10 @@ interfaces/README.md        # developer-pipeline 契约说明
 
 | 项 | 值 |
 |---|---|
-| server | `http://203.0.113.12:6610` |
+| server | `http://<onedev-host>:6610` |
 | REST 前缀 | `/~api`，鉴权=HTTP basic 任意用户名 + access_token 作密码 |
 | 列表类接口 | 必须带 `offset`&`count` |
-| git clone | `http://oauth2:<token>@203.0.113.12:6610/<path>` |
+| git clone | `http://oauth2:<token>@<onedev-host>:6610/<path>` |
 | token | `secret:developer/onedev-token`（真实值只在部署侧 secret 库，不进仓） |
 
 ## 仓库↔部署台账

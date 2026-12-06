@@ -19,11 +19,11 @@ ownerRefs: [{kind: ServiceDesc, name: stand-developer-system}]
 
 | 项 | 值 |
 |---|---|
-| server | `http://203.0.113.12:6610` |
+| server | `http://<onedev-host>:6610` |
 | REST 前缀 | `/~api` |
 | 鉴权 | HTTP basic，任意用户名 + access_token 作密码 |
 | 列表类接口 | 必须带 `offset`&`count` 参数，否则报错 |
-| git clone | `http://oauth2:<token>@203.0.113.12:6610/<path>` |
+| git clone | `http://oauth2:<token>@<onedev-host>:6610/<path>` |
 | token | 引用式 `secret:developer/onedev-token`（真实值只在部署侧 secret 库，不进仓） |
 
 实测接口行为：

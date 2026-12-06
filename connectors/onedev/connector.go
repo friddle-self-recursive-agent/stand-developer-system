@@ -3,7 +3,7 @@
 // 直调，不经 shell）；http 通道 declared-deferred：显式报错，不静默降级。
 // token/地址一律环境变量注入（ONEDEV_URL / ONEDEV_TOKEN），实现侧零明文。
 //
-// 实测口径（2026-12-05）：server http://203.0.113.12:6610，REST 前缀 /~api，
+// 实测口径（2026-12-05）：server http://<onedev-host>:6610，REST 前缀 /~api，
 // 鉴权=HTTP basic 任意用户名 + access_token 作密码；
 //   - 列表类接口（/projects /builds /issues）必须带 offset&count；
 //   - /~api/builds 全局列表，不支持按项目过滤（projectId 客户端按返回字段过滤）；
