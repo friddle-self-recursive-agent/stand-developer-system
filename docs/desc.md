@@ -72,4 +72,4 @@ OneDev `inner_service` 组 ↔ kube-inner namespace `service` deployment。机�
 - 凭据零明文：地址可写明，token/密码一律 `secret:<path>` 引用（provider.md：明文永不入库）。
 - 列表类 OneDev 接口必须带 offset&count。
 - `serviceGroup` 为管理分组纯展示属性，实现面禁止读其做路由/调度决策（servicedesc.md §3.1）。
-- push 到 GitHub 需走代理 `http://203.0.113.14:7890`（本机 ~/.gitconfig 旧 proxy 已失效）。
+- push 到 GitHub 需走代理 `<proxy-url>`（本机 ~/.gitconfig 旧 proxy 已失效）。

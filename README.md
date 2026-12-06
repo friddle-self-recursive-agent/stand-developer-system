@@ -36,5 +36,5 @@ interfaces/README.md        # developer-pipeline 契约说明
 - `/~api/builds` 为全局列表，不支持按项目过滤（实测 Unexpected query params），项目级过滤客户端侧做。
 - connector 已落地真实实现 v0.3.0：七 op 全 cli 通道（curl argv / cmd/devctl binary），http declared-deferred 显式报错；逐 op 通道决策表见 connectors/onedev/opschannel.go（唯一 http 候选 build-watch 经评审维持 cli：OneDev 无推送 REST，服务化不减少调用次数）。
 - 实测（2026-12-05，真实 OneDev）：project-list 200 条、build-list+客户端过滤、build-get/watch 终态、issue-create 均通过（测试 issue #1/#2 留于 inner_service/codie-bi-system，可关闭）。
-- push 到 GitHub 需走代理 `http://203.0.113.14:7890`（本机 ~/.gitconfig 旧 proxy 已失效）：
-  `git -c http.https://github.com/.proxy=http://203.0.113.14:7890 push`
+- push 到 GitHub 需走代理 `<proxy-url>`（本机 ~/.gitconfig 旧 proxy 已失效）：
+  `git -c http.https://github.com/.proxy=<proxy-url> push`
