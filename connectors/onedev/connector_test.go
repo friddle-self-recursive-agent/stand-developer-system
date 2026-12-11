@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"testing"
 	"time"
@@ -231,5 +233,28 @@ func TestDecisionTableUnit(t *testing.T) {
 	}
 	if _, err := InvokeConfig(context.Background(), ChannelHTTP, "onedev-project-list", Params{Offset: 0, Count: 1}); err != ErrHTTPDeferred {
 		t.Fatalf("http 通道应显式报 ErrHTTPDeferred，得到 %v", err)
+	}
+}
+
+func TestProjectPathBeyondListLimit(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Query().Get("offset") == "600" {
+			fmt.Fprint(w, `[{"path":"team/target","id":601}]`)
+			return
+		}
+		projects := make([]map[string]string, 100)
+		for i := range projects {
+			projects[i] = map[string]string{"path": "other"}
+		}
+		_ = json.NewEncoder(w).Encode(projects)
+	}))
+	defer server.Close()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	out, err := projectByPath(ctx, server.URL, "test-token", "team/target", 100)
+	if err != nil || string(out) != `{"path":"team/target","id":601}` {
+		t.Fatalf("projectByPath = %s, %v", out, err)
 	}
 }
