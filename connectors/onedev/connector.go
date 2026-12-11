@@ -225,34 +225,7 @@ func invokeCLI(ctx context.Context, op string, p Params) ([]byte, error) {
 		if p.ID > 0 {
 			return curlJSON(ctx, base, token, "/~api/projects/"+strconv.Itoa(p.ID))
 		}
-		// path 查询：/~api/projects 实测不支持 path query（406），
-		// 分页拉全量（客户端过滤），取首个 path 匹配记录。
-		out, err := curlJSON(ctx, base, token, "/~api/projects?"+url.Values{
-			"offset": {"0"}, "count": {strconv.Itoa(p.Count)},
-		}.Encode())
-		if err != nil {
-			return nil, err
-		}
-		all, err := paginateProjects(ctx, base, token, p, out)
-		if err != nil {
-			return nil, err
-		}
-		var arr []json.RawMessage
-		if err := json.Unmarshal(all, &arr); err != nil {
-			return nil, fmt.Errorf("project-get(path) 响应非数组: %w", err)
-		}
-		for _, raw := range arr {
-			var rec struct {
-				Path string `json:"path"`
-			}
-			if err := json.Unmarshal(raw, &rec); err != nil {
-				continue
-			}
-			if rec.Path == p.Path {
-				return raw, nil
-			}
-		}
-		return nil, fmt.Errorf("project-get: 项目 %q 不存在（已扫描 %d 条）", p.Path, len(arr))
+		return projectByPath(ctx, base, token, p.Path, p.Count)
 
 	case "onedev-build-list":
 		out, err := curlJSON(ctx, base, token, "/~api/builds?"+url.Values{
@@ -404,6 +377,33 @@ func issueCreate(ctx context.Context, base, token string, p Params) ([]byte, err
 		"projectId": projectID,
 		"url":       fmt.Sprintf("%s/%s/~issues/%d", base, p.Repo, number),
 	})
+}
+
+// projectByPath searches each page until the project is found or the API is exhausted.
+func projectByPath(ctx context.Context, base, token, path string, count int) ([]byte, error) {
+	for offset := 0; ; {
+		q := url.Values{"offset": {strconv.Itoa(offset)}, "count": {strconv.Itoa(count)}}
+		out, err := curlJSON(ctx, base, token, "/~api/projects?"+q.Encode())
+		if err != nil {
+			return nil, fmt.Errorf("project-get 翻页 offset=%d 失败: %w", offset, err)
+		}
+		var batch []json.RawMessage
+		if err := json.Unmarshal(out, &batch); err != nil {
+			return nil, fmt.Errorf("project-get(path) 响应非数组: %w", err)
+		}
+		for _, raw := range batch {
+			var project struct {
+				Path string `json:"path"`
+			}
+			if json.Unmarshal(raw, &project) == nil && project.Path == path {
+				return raw, nil
+			}
+		}
+		offset += len(batch)
+		if len(batch) < count {
+			return nil, fmt.Errorf("project-get: 项目 %q 不存在（已扫描 %d 条）", path, offset)
+		}
+	}
 }
 
 // paginateProjects project-list 多页循环：首页 count 由入参给出，返回<count 即止；
