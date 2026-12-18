@@ -231,6 +231,7 @@ func TestDecisionTableUnit(t *testing.T) {
 			t.Fatalf("op %s 决策=%s，本版应为 cli", op, c)
 		}
 	}
+	t.Setenv("STAND_ENDPOINT","")
 	if _, err := InvokeConfig(context.Background(), ChannelHTTP, "onedev-project-list", Params{Offset: 0, Count: 1}); err != ErrHTTPDeferred {
 		t.Fatalf("http 通道应显式报 ErrHTTPDeferred，得到 %v", err)
 	}

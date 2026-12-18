@@ -6,13 +6,13 @@
 //	devctl ops                                    # 列 op 集 + 通道决策表
 //	devctl <op> '{"offset":0,"count":20}'         # 执行 op，params=JSON 字节（'-' 读 stdin）
 //
-// 环境：ONEDEV_URL / ONEDEV_TOKEN（必填，token 只经环境变量注入，零明文）；
-// ONEDEV_CHANNEL 可选（默认 cli，http=declared-deferred 显式报错）。
+// 本地执行时设置 ONEDEV_URL 和 ONEDEV_TOKEN。
+// ONEDEV_CHANNEL 可选（默认 cli，http 走 STAND_ENDPOINT）。
 package main
 
 import (
-	"encoding/json"
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -76,5 +76,6 @@ func usage() {
   devctl ops
   devctl <op> [params JSON|-]
 ops: onedev-project-list|onedev-project-get|onedev-build-list|onedev-build-get|onedev-build-watch|onedev-commit|onedev-issue-create
-env: ONEDEV_URL ONEDEV_TOKEN [ONEDEV_CHANNEL]`)
+local: ONEDEV_URL ONEDEV_TOKEN
+remote: ONEDEV_CHANNEL=http STAND_ENDPOINT STAND_TOKEN_FILE [STAND_CA_FILE]`)
 }

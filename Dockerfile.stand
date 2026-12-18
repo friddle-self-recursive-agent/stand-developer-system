@@ -1,0 +1,16 @@
+FROM golang:1.25-alpine AS builder
+WORKDIR /src
+COPY go.mod ./
+RUN go mod download
+COPY connectors ./connectors
+COPY cmd/stand ./cmd/stand
+RUN CGO_ENABLED=0 go build -trimpath -buildvcs=false -o /stand ./cmd/stand
+
+FROM alpine:3.22
+RUN apk add --no-cache ca-certificates curl
+COPY --from=builder /stand /usr/local/bin/stand
+ENV STAND_LISTEN=0.0.0.0:8080 HOME=/tmp
+EXPOSE 8080
+USER 65532:65532
+ENTRYPOINT ["/usr/local/bin/stand"]
+CMD ["serve"]

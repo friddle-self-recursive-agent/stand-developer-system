@@ -1,0 +1,59 @@
+# Example only. Provide a new namespace, image, trusted certificates and Secret before use.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stand-developer
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: stand-developer}
+  template:
+    metadata:
+      labels: {app: stand-developer}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: workbench
+          image: stand-developer-system:stand-local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: https, containerPort: 8080}
+          env:
+            - {name: STAND_LISTEN, value: "0.0.0.0:8080"}
+            - {name: STAND_CORE_URL, value: "http://core-api:8080"}
+            - {name: STAND_REMOTE_OPS, value: "onedev-project-get,onedev-project-list,onedev-build-get,onedev-build-list"}
+            - name: ONEDEV_URL
+              valueFrom: {secretKeyRef: {name: stand-developer-runtime, key: url}}
+            - name: ONEDEV_TOKEN
+              valueFrom: {secretKeyRef: {name: stand-developer-runtime, key: onedev-token}}
+            - {name: STAND_TLS_CERT, value: /run/stand/tls.crt}
+            - {name: STAND_TLS_KEY, value: /run/stand/tls.key}
+            - {name: STAND_TOKEN_FILE, value: /run/stand/token}
+          envFrom:
+            - configMapRef: {name: stand-public-links, optional: true}
+          volumeMounts:
+            - {name: runtime, mountPath: /run/stand, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+          readinessProbe:
+            httpGet: {path: /readyz, port: https, scheme: HTTPS}
+          livenessProbe:
+            httpGet: {path: /healthz, port: https, scheme: HTTPS}
+          securityContext:
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+      volumes:
+        - {name: runtime, secret: {secretName: stand-developer-runtime}}
+        - {name: tmp, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stand-developer
+spec:
+  type: ClusterIP
+  selector: {app: stand-developer}
+  ports:
+    - {name: https, port: 443, targetPort: https}

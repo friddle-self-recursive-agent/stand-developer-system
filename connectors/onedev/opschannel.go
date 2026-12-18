@@ -1,7 +1,5 @@
-// opschannel.go —— connectops-onedev 通道决策表（connector.md cli|http 双通道口径）。
-// 决策依据：延迟敏感/一次性短调用 → cli binary（cmd/devctl 内嵌 curl argv，按需拉起）；
-// 仅「需要服务侧长驻连接才能高效」的流式 op 才考虑 http 服务化。本版全 op cli；
-// http 通道 declared-deferred（显式报错，不静默降级）。
+// opschannel.go 记录 OneDev 的默认执行方式。调用方可通过 ONEDEV_CHANNEL=http
+// 使用 Stand Service。服务端仍使用本地工具，远程失败不会降级到本机。
 package onedev
 
 import "fmt"
@@ -15,9 +13,8 @@ type OpChannel struct {
 
 // DecisionTable 逐 op 通道决策表（2026-12-05 评审口径）。
 //
-// 结论：全部 cli。唯一候选 http 的是 onedev-build-watch（长轮询），但 OneDev 实测
-// 无服务端推送 REST（/~api 只有轮询语义），客户端轮询间隔 5s 与"是否常驻"无关，
-// 服务化不减少任何调用次数，反增运维面 → 维持 cli（调用进程内轮询直至终态）。
+// 默认执行方式为 CLI。OneDev 的构建观察每 5 秒轮询一次。
+// 通过 Stand Service 调用时，轮询在该服务内完成。
 func DecisionTable() []OpChannel {
 	return []OpChannel{
 		{"onedev-project-list", ChannelCLI, "一次性短查询；分页循环在调用进程内完成，无常驻价值"},

@@ -1,0 +1,15 @@
+body.cc-app { margin: 0; min-height: 100dvh; height: auto; overflow: auto; display: block; background: var(--bg); }
+.cc-app .stand-head, .cc-app #screen, .cc-app #status { width: min(1088px, calc(100% - 28px)); margin-inline: auto; }
+.cc-app .stand-head { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 22px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.cc-app .stand-head nav { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.cc-app .stand-head a { font-size: var(--fs-small); color: var(--text-2); text-decoration: none; padding-block: 4px; }
+.cc-app .stand-head a:is(:hover,[aria-current]) { color: var(--ds-link); text-decoration: underline; text-underline-offset: 5px; }
+.cc-app #screen { margin-block: 14px; overflow-wrap: anywhere; }
+.cc-app #status { margin-top: 12px; color: var(--text-2); font-size: var(--fs-small); overflow-wrap: anywhere; }
+.cc-app #screen .view-inner { padding: 0; }
+
+.cc-app #screen .sre-zones { gap: 10px; }
+.cc-app #screen .card-h, .cc-app #screen .card-b { padding: 10px 14px; }
+.cc-app #screen .card-h .h-title { font-size: var(--fs-body); }
+.cc-app #screen .card-b { padding-top: 0; }
+.cc-app #screen .mini-row { padding-block: 6px; }

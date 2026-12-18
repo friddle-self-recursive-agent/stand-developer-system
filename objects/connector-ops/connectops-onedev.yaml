@@ -7,7 +7,7 @@ metadata:
 spec:
   workservice: onedev
   workflow: default-task
-  mode: cli                        # 本版仅 cli 通道=curl argv；http 通道 declared-deferred（显式报错）
+  mode: cli  # 可选 Stand HTTP 通道见 docs/stand.md
   trustLevel: trusted
   provider: onedev
   ops: [onedev-project-list, onedev-project-get, onedev-build-list, onedev-build-get, onedev-build-watch, onedev-commit, onedev-issue-create]

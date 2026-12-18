@@ -1,6 +1,6 @@
 // Package onedev —— connectops-onedev：OneDev 工具调用域 OpsConnector。
 // 通道决策见 opschannel.go（决策表）；本版全 op 默认 cli=curl argv（exec.Command
-// 直调，不经 shell）；http 通道 declared-deferred：显式报错，不静默降级。
+// 直调，不经 shell）；http 通道通过 Stand Service 调用。
 // token/地址一律环境变量注入（ONEDEV_URL / ONEDEV_TOKEN），实现侧零明文。
 //
 // 实测口径（2026-12-05）：server http://<onedev-host>:6610，REST 前缀 /~api，
@@ -25,6 +25,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/friddle-self-recursive-agent/stand-developer-system/connectors/standclient"
 )
 
 // TypeName 注册名。
@@ -33,7 +35,7 @@ const TypeName = "connectops-onedev"
 // Version 实现版本。
 const Version = "0.3.0"
 
-// ChannelCLI / ChannelHTTP 双通道标识（http 本版 declared-deferred）。
+// ChannelCLI / ChannelHTTP 双通道标识（http 走 Stand Service）。
 const (
 	ChannelCLI  = "cli"
 	ChannelHTTP = "http"
@@ -55,8 +57,8 @@ const (
 	watchTimeout  = 10 * time.Minute
 )
 
-// ErrHTTPDeferred http 通道声明未落地（显式报错）。
-var ErrHTTPDeferred = errors.New("connectops-onedev: http 通道 declared-deferred（本版仅 cli=curl argv）")
+// ErrHTTPDeferred 保留原错误标识，HTTP 通道需要显式配置服务地址。
+var ErrHTTPDeferred = errors.New("connectops-onedev: HTTP 通道需要 STAND_ENDPOINT")
 
 // buildTerminalStatuses build 终结态（实测 OneDev status 字段词汇）。
 var buildTerminalStatuses = map[string]bool{
@@ -133,6 +135,10 @@ func Type() string { return TypeName }
 
 // Probe 通道可达性探测：GET /~api/projects?offset=0&count=1（不产生任何副作用）。
 func Probe(ctx context.Context) error {
+	if ChannelFromEnv() == ChannelHTTP {
+		_, err := InvokeConfig(ctx, ChannelHTTP, "onedev-project-list", Params{Count: 1})
+		return err
+	}
 	base, token := cfg()
 	if base == "" || token == "" {
 		return fmt.Errorf("Probe 缺少环境变量 %s / %s", EnvURL, EnvToken)
@@ -157,7 +163,7 @@ func InvokeSimple(op string, p Params) ([]byte, error) {
 	return InvokeConfig(context.Background(), ChannelFromEnv(), op, p)
 }
 
-// ChannelFromEnv 通道选择（本版全 op 默认 cli；http declared-deferred）。
+// ChannelFromEnv 通道选择（本版全 op 默认 cli；http 走 Stand Service）。
 func ChannelFromEnv() string {
 	if c := os.Getenv(EnvChannel); c != "" {
 		return c
@@ -178,7 +184,10 @@ func InvokeConfig(ctx context.Context, channel, op string, p Params) ([]byte, er
 	case ChannelCLI:
 		return invokeCLI(ctx, op, p)
 	case ChannelHTTP:
-		return nil, ErrHTTPDeferred
+		if os.Getenv("STAND_ENDPOINT") == "" {
+			return nil, ErrHTTPDeferred
+		}
+		return standclient.Invoke(ctx, op, p)
 	default:
 		return nil, fmt.Errorf("未知通道 %q（仅支持 cli|http）", channel)
 	}

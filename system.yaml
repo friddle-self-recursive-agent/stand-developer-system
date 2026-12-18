@@ -11,6 +11,7 @@ spec:
   docs:
     - stand-developer-system/docs/goal.md
     - stand-developer-system/docs/desc.md
+    - stand-developer-system/docs/stand.md
   provides:
     # 外部接入=用 ops 实现 developer-pipeline 契约（interface.md 规则 3：ops 集 ⊇ 契约 op 集）
     - {interface: developer-pipeline, version: v1, impl: ops}
