@@ -1,6 +1,6 @@
 # stand-developer-system
 
-[独立开发工作台与跨 Pod 调用](docs/stand.md) · `go run github.com/friddle-self-recursive-agent/stand-developer-system/cmd/stand@main` · 默认端口 `7811`
+[独立开发工作台与跨 Pod 调用](docs/stand.md) · `go run github.com/friddle-self-recursive-agent/stand-developer-system/cmd/stand@master` · 默认端口 `7811`
 
 开发者流水线执行器：stand 体系内所有「拉代码 / 改代码 / 提交触发 CICD / 看 build 状态 / 仓库↔系统组建对账」动作收敛到一个入口；
 纳管 OneDev（git 服务 + CI/CD + issue），凭据一律 `secret:` 引用式取值——**零明文红线：任何 token/密码不进仓**。
