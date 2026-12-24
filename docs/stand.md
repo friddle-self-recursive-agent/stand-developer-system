@@ -2,10 +2,10 @@
 
 ## 启动
 
-使用 Go 1.22.5 或更新版本。以下命令按需下载、编译并启动服务。Go 模块缓存可以复用已下载的源码。测试环境建议将 `@main` 替换为审核过的提交 SHA。
+使用 Go 1.22.5 或更新版本。以下命令按需下载、编译并启动服务。Go 模块缓存可以复用已下载的源码。测试环境建议将 `@master` 替换为审核过的提交 SHA。
 
 ```sh
-go run github.com/friddle-self-recursive-agent/stand-developer-system/cmd/stand@main
+go run github.com/friddle-self-recursive-agent/stand-developer-system/cmd/stand@master
 ```
 
 默认入口为 `http://127.0.0.1:7811/#/dev-overview`。本地源码可用 `go run ./cmd/stand`。在没有上游的情况下可以检查页面、路由、探针和操作清单，数据区会提示连接状态。服务不会自动连接任何线上实例。
